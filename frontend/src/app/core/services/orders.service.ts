@@ -70,6 +70,20 @@ export interface OrderListFilters {
   sort_order?: 'asc' | 'desc';
 }
 
+export interface PlaceOrderItem {
+  article_id: number;
+  quantite: number;
+}
+
+export interface PlaceOrderResponse {
+  id: number;
+  numero: string;
+  total_ht: number;
+  total_tva: number;
+  total_ttc: number;
+  client_id: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -100,17 +114,19 @@ export class OrdersService {
   }
 
   // Real status-history data from HistoriqueStatutCommande, exposed via the
-  // new GET /<id>/tracking route. No label mapping exists for status IDs yet
+  // GET /<id>/tracking route. No label mapping exists for status IDs yet
   // (no Statut lookup table found in the backend models) — returns raw
   // transitions with timestamps/comments, not named pipeline stages.
   getOrderTracking(id: number): Observable<OrderTrackingEvent[]> {
     return this.http.get<OrderTrackingEvent[]>(`${this.baseUrl}/${id}/tracking`);
   }
 
-  // NOTE: commande_bp is GET-only on the backend right now — there is no
-  // POST route to create an order. Placing an order therefore CANNOT be
-  // made real yet. cart.service.ts's placeOrder() stays local-only/mock
-  // until a POST /api/v1/orders (or similar) route is added server-side.
-  // This method is intentionally not implemented — do not fake a POST call
-  // against an endpoint that doesn't exist.
+  // Real order creation: POST /api/v1/orders (commande_bp create_commande).
+  // Backend validates stock, creates Commande + ArticleCommande rows, and
+  // decrements Article.stock_disponible for each non-service item, all in
+  // one transaction. Returns 409 with {error, items:[{article_id, nom,
+  // available, requested}]} if any line is short on stock.
+  placeOrder(items: PlaceOrderItem[]): Observable<PlaceOrderResponse> {
+    return this.http.post<PlaceOrderResponse>(this.baseUrl, { items });
+  }
 }

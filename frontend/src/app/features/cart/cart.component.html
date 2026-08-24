@@ -7,7 +7,12 @@
     } @else {
       @for (item of cartItems(); track item.id) {
         <div class="cart-item">
-          <div class="cart-item__icon">{{ item.image }}</div>
+          <div class="cart-item__icon">
+  <img [src]="item.image" alt="{{ item.nom }}" *ngIf="item.image; else noImage">
+  <ng-template #noImage>
+    <mat-icon>inventory_2</mat-icon>  <!-- placeholder icon -->
+  </ng-template>
+</div>
           <div>
             <strong>{{ item.nom }}</strong>
             <div class="muted">{{ item.category }}</div>
@@ -28,6 +33,12 @@
         </div>
       }
     }
+    @if (orderError()) {
+  <p class="order-error">{{ orderError() }}</p>
+}
+<button mat-flat-button color="primary" (click)="placeOrder()" [disabled]="isPlacingOrder()">
+  {{ isPlacingOrder() ? 'Placing order...' : 'Place Order' }}
+</button>
   </mat-card>
   <mat-card class="summary-card">
     <h3>{{ 'CART.SUMMARY.TITLE' | translate }}</h3>

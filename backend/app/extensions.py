@@ -1,4 +1,4 @@
-from flask_sqlalchemy import SQLAlchemy
+﻿from flask_sqlalchemy import SQLAlchemy
 from flask_jwt_extended import JWTManager
 from flask_migrate import Migrate
 from flask_cors import CORS
@@ -10,12 +10,23 @@ from flask_mail import Mail
 db = SQLAlchemy()
 jwt = JWTManager()
 migrate = Migrate()
-cors = CORS()
+
+cors = CORS(
+    resources={
+        r"/api/*": {
+            "origins": [
+                "http://localhost:4200",
+                "http://127.0.0.1:4200"
+            ]
+        }
+    },
+    supports_credentials=True
+)
+
 limiter = Limiter(key_func=get_remote_address)
 ma = Marshmallow()
 mail = Mail()
 
-# Token blocklist (replace with Redis in production)
 token_blocklist = set()
 
 @jwt.token_in_blocklist_loader

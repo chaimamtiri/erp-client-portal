@@ -42,6 +42,15 @@ RESET_PASSWORD_TEMPLATE = """
 </div>
 """
 
+FACTURE_EMAIL_TEMPLATE = """
+<div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto;">
+  <h2>Invoice {{ facture_numero }}</h2>
+  <p>Hello {{ nom }},</p>
+  <p>Please find your invoice attached as a PDF.</p>
+  <p style="color:#666;font-size:13px;">If you have any questions about this invoice, please contact us.</p>
+</div>
+"""
+
 
 def send_welcome_email(email: str, nom: str, password: str) -> None:
     login_link = f"{current_app.config['FRONTEND_URL']}/login?email={email}"
@@ -75,5 +84,27 @@ def send_reset_password_email(email: str, nom: str, token: str) -> None:
         subject="Reset your password",
         recipients=[email],
         html=html
+    )
+    mail.send(msg)
+
+
+def send_facture_email(recipient: str, client_nom: str, facture_numero: str, pdf_bytes: bytes) -> None:
+    """Emails an invoice PDF as an attachment, reusing the same
+    Message/mail.send pattern as the welcome and reset-password emails."""
+    html = render_template_string(
+        FACTURE_EMAIL_TEMPLATE,
+        nom=client_nom,
+        facture_numero=facture_numero
+    )
+
+    msg = Message(
+        subject=f"Invoice {facture_numero}",
+        recipients=[recipient],
+        html=html
+    )
+    msg.attach(
+        filename=f"facture-{facture_numero}.pdf",
+        content_type="application/pdf",
+        data=pdf_bytes
     )
     mail.send(msg)

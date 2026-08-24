@@ -110,7 +110,8 @@
       "TOTAL_TTC": "Total (Incl. Tax)",
       "DATE": "Date",
       "STATUS": "Status",
-      "DOWNLOAD": "Download Invoice"
+      "DOWNLOAD": "Download Invoice",
+      "SEND_EMAIL": "Send by email"
     }
   },
   "LOGIN": {
@@ -350,7 +351,9 @@
   },
   "INVOICE_DETAIL": {
     "TITLE": "Invoice",
-    "NOT_FOUND": "Invoice not found"
+    "NOT_FOUND": "Invoice not found",
+    "DOWNLOAD": "Download Invoice",
+    "SEND_EMAIL": "Send by email"
   },
   "TICKET_DETAIL": {
     "TITLE": "Ticket TKT-118",

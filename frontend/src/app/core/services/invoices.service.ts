@@ -52,4 +52,26 @@ export class InvoicesService extends CrudBaseService<Facture> {
   getInvoicesByCustomer(customerId: number): Facture[] {
     return this.invoicesData().filter(inv => inv.client_id === customerId);
   }
+
+  /**
+   * Real PDF from the backend (weasyprint-generated), returned as a blob.
+   * Caller is responsible for turning this into a download (see
+   * InvoicesComponent.downloadInvoice / InvoiceDetailComponent.downloadInvoice).
+   */
+  downloadPdf(id: number): Observable<Blob> {
+    return this.httpClient.get(`${environment.apiUrl}/factures/${id}/pdf`, {
+      responseType: 'blob'
+    });
+  }
+
+  /**
+   * Emails the invoice PDF to the client's registered email, or to an
+   * override address if provided.
+   */
+  sendByEmail(id: number, email?: string): Observable<{ message: string }> {
+    return this.httpClient.post<{ message: string }>(
+      `${environment.apiUrl}/factures/${id}/send`,
+      email ? { email } : {}
+    );
+  }
 }

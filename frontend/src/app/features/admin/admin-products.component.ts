@@ -8,7 +8,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { finalize } from 'rxjs';
+import { Observable, finalize, switchMap, of } from 'rxjs';
 import { AdminArticlesService } from '../../core/services/admin-articles.service';
 import { Article } from '../../core/services/api-config.service';
 
@@ -43,6 +43,10 @@ export class AdminProductsComponent implements OnInit {
   readonly feedbackType = signal<'success' | 'error'>('success');
   readonly editingId = signal<number | null>(null);
 
+  readonly selectedFile = signal<File | null>(null);
+  readonly imagePreview = signal<string | null>(null);
+  readonly isUploading = signal(false);
+
   readonly productForm: FormGroup = this.fb.group({
     nom: ['', [Validators.required]],
     reference: [''],
@@ -60,6 +64,8 @@ export class AdminProductsComponent implements OnInit {
 
   edit(article: Article): void {
     this.editingId.set(article.id);
+    this.selectedFile.set(null);
+    this.imagePreview.set(article.image ?? null);
     this.productForm.patchValue({
       nom: article.nom,
       reference: article.reference ?? '',
@@ -74,11 +80,42 @@ export class AdminProductsComponent implements OnInit {
 
   cancelEdit(): void {
     this.editingId.set(null);
+    this.selectedFile.set(null);
+    this.imagePreview.set(null);
     this.productForm.reset({
       nom: '', reference: '', description: '',
       prix_vente_ht: 0, prix_vente_ttc: 0, stock_disponible: 0,
       image: '', est_service: false
     });
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      this.feedbackType.set('error');
+      this.feedbackMessage.set('Please select an image file.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      this.feedbackType.set('error');
+      this.feedbackMessage.set('Image must be smaller than 5MB.');
+      return;
+    }
+
+    this.selectedFile.set(file);
+
+    const reader = new FileReader();
+    reader.onload = () => this.imagePreview.set(reader.result as string);
+    reader.readAsDataURL(file);
+  }
+
+  removeImage(): void {
+    this.selectedFile.set(null);
+    this.imagePreview.set(null);
+    this.productForm.patchValue({ image: '' });
   }
 
   submit(): void {
@@ -90,21 +127,37 @@ export class AdminProductsComponent implements OnInit {
     this.isSubmitting.set(true);
     this.feedbackMessage.set(null);
 
-    const payload = this.productForm.value;
-    const id = this.editingId();
+    const file = this.selectedFile();
 
-    const request$ = id
-      ? this.articlesService.updateArticle(id, payload)
-      : this.articlesService.createArticle(payload);
+    let upload$: Observable<{ url: string } | null>;
+    if (file) {
+      this.isUploading.set(true);
+      upload$ = this.articlesService.uploadImage(file);
+    } else {
+      upload$ = of(null);
+    }
 
-    request$.pipe(finalize(() => this.isSubmitting.set(false))).subscribe({
+    upload$.pipe(
+      switchMap((result) => {
+        this.isUploading.set(false);
+        const payload = {
+          ...this.productForm.value,
+          image: result?.url ?? this.productForm.value.image
+        };
+        const id = this.editingId();
+        return id
+          ? this.articlesService.updateArticle(id, payload)
+          : this.articlesService.createArticle(payload);
+      }),
+      finalize(() => this.isSubmitting.set(false))
+    ).subscribe({
       next: () => {
         this.feedbackType.set('success');
-        this.feedbackMessage.set(this.translate.instant(id ? 'ADMIN.PRODUCTS.UPDATED' : 'ADMIN.PRODUCTS.CREATED'));
+        this.feedbackMessage.set(this.translate.instant(this.editingId() ? 'ADMIN.PRODUCTS.UPDATED' : 'ADMIN.PRODUCTS.CREATED'));
         this.cancelEdit();
         this.articlesService.loadArticles();
       },
-      error: (error) => {
+      error: (error: any) => {
         this.feedbackType.set('error');
         this.feedbackMessage.set(error?.error?.error ?? this.translate.instant('ADMIN.PRODUCTS.ERROR'));
       }

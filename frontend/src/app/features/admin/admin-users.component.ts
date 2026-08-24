@@ -1,12 +1,17 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
+
 import { AuthService, RegisterRequest } from '../../core/services/auth.service';
 
 @Component({
@@ -17,7 +22,6 @@ import { AuthService, RegisterRequest } from '../../core/services/auth.service';
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
-    MatSelectModule,
     TranslatePipe
   ],
   templateUrl: './admin-users.component.html',
@@ -36,8 +40,7 @@ export class AdminUsersComponent {
   readonly accountForm: FormGroup = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(8)]],
-    nom: ['', [Validators.required]],
-    role: ['ROLE_USER', [Validators.required]]
+    nom: ['', [Validators.required]]
   });
 
   submit(): void {
@@ -53,7 +56,7 @@ export class AdminUsersComponent {
       email: this.accountForm.value.email.trim().toLowerCase(),
       password: this.accountForm.value.password,
       nom: this.accountForm.value.nom.trim(),
-      roles: this.accountForm.value.role
+      roles: 'ROLE_CLIENT'
     };
 
     this.authService.register(payload).pipe(
@@ -61,12 +64,26 @@ export class AdminUsersComponent {
     ).subscribe({
       next: (response) => {
         this.feedbackType.set('success');
-        this.feedbackMessage.set(response.message ?? this.translate.instant('ADMIN.USERS.SUCCESS'));
-        this.accountForm.reset({ email: '', password: '', nom: '', role: 'ROLE_USER' });
+
+        this.feedbackMessage.set(
+          response.message ??
+          this.translate.instant('ADMIN.USERS.SUCCESS')
+        );
+
+        this.accountForm.reset({
+          email: '',
+          password: '',
+          nom: ''
+        });
       },
+
       error: (error) => {
         this.feedbackType.set('error');
-        this.feedbackMessage.set(error?.error?.error ?? this.translate.instant('ADMIN.USERS.ERROR'));
+
+        this.feedbackMessage.set(
+          error?.error?.error ??
+          this.translate.instant('ADMIN.USERS.ERROR')
+        );
       }
     });
   }

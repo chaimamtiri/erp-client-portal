@@ -1,8 +1,12 @@
-from flask import Blueprint, Response, jsonify, request
+from flask import Blueprint, Response, jsonify, request, current_app
+from flask_mail import Message
 
 from app.models.ArticleFacture import ArticleFacture
 from app.models.Client import Client
 from app.models.Facture import Facture
+from app.extensions import mail
+from app.utils.decorators import client_owner_or_admin
+from app.services.email_service import send_facture_email as send_facture_email_util
 from flask_jwt_extended import jwt_required
 
 facture_bp = Blueprint('facture', __name__)
@@ -54,39 +58,8 @@ def _serialize_facture_line(line: ArticleFacture) -> dict:
     }
 
 
-@facture_bp.route('', methods=['GET'])
-@jwt_required()
-def list_factures():
-    client_id = request.args.get('client_id', type=int)
-    query = Facture.query.filter_by(est_supprime=False)
-    if client_id:
-        query = query.filter_by(client_id=client_id)
-    factures = query.order_by(Facture.date_facture.desc()).all()
-    return jsonify([_serialize_facture(facture) for facture in factures]), 200
-
-
-@facture_bp.route('/<int:facture_id>', methods=['GET'])
-@jwt_required()
-def get_facture(facture_id: int):
-    facture = Facture.query.get_or_404(facture_id)
-    payload = _serialize_facture(facture)
-    payload['lignes'] = [
-        _serialize_facture_line(line)
-        for line in ArticleFacture.query.filter_by(piece_id=facture_id, est_supprime=False).order_by(ArticleFacture.ordre.asc()).all()
-    ]
-    return jsonify(payload), 200
-
-
-@facture_bp.route('/<int:facture_id>/pdf', methods=['GET'])
-@jwt_required()
-def facture_pdf(facture_id: int):
-    HTML = _load_weasyprint_html()
-
-    facture = Facture.query.get_or_404(facture_id)
-    client = Client.query.get(facture.client_id)
-    lignes = ArticleFacture.query.filter_by(piece_id=facture_id, est_supprime=False).order_by(ArticleFacture.ordre.asc()).all()
-
-    html = f"""
+def _build_facture_html(facture: Facture, client: Client, lignes: list[ArticleFacture]) -> str:
+    return f"""
     <!doctype html>
     <html lang="fr">
     <head>
@@ -134,7 +107,73 @@ def facture_pdf(facture_id: int):
     </html>
     """
 
+
+@facture_bp.route('', methods=['GET'])
+@jwt_required()
+def list_factures():
+    client_id = request.args.get('client_id', type=int)
+    query = Facture.query.filter_by(est_supprime=False)
+    if client_id:
+        query = query.filter_by(client_id=client_id)
+    factures = query.order_by(Facture.date_facture.desc()).all()
+    return jsonify([_serialize_facture(facture) for facture in factures]), 200
+
+
+@facture_bp.route('/<int:facture_id>', methods=['GET'])
+@client_owner_or_admin(Facture, 'facture_id')
+def get_facture(facture_id: int, current_user=None):
+    facture = Facture.query.get_or_404(facture_id)
+    payload = _serialize_facture(facture)
+    payload['lignes'] = [
+        _serialize_facture_line(line)
+        for line in ArticleFacture.query.filter_by(piece_id=facture_id, est_supprime=False).order_by(ArticleFacture.ordre.asc()).all()
+    ]
+    return jsonify(payload), 200
+
+
+@facture_bp.route('/<int:facture_id>/pdf', methods=['GET'])
+@client_owner_or_admin(Facture, 'facture_id')
+def facture_pdf(facture_id: int, current_user=None):
+    HTML = _load_weasyprint_html()
+
+    facture = Facture.query.get_or_404(facture_id)
+    client = Client.query.get(facture.client_id)
+    lignes = ArticleFacture.query.filter_by(piece_id=facture_id, est_supprime=False).order_by(ArticleFacture.ordre.asc()).all()
+
+    html = _build_facture_html(facture, client, lignes)
     pdf = HTML(string=html).write_pdf()
+
     return Response(pdf, mimetype='application/pdf', headers={
         'Content-Disposition': f'attachment; filename=facture-{facture.numero or facture.id}.pdf'
     })
+
+
+@facture_bp.route('/<int:facture_id>/send', methods=['POST'])
+@client_owner_or_admin(Facture, 'facture_id')
+def send_facture_email_route(facture_id: int, current_user=None):
+    HTML = _load_weasyprint_html()
+
+    facture = Facture.query.get_or_404(facture_id)
+    client = Client.query.get(facture.client_id)
+    lignes = ArticleFacture.query.filter_by(piece_id=facture_id, est_supprime=False).order_by(ArticleFacture.ordre.asc()).all()
+
+    data = request.get_json(silent=True) or {}
+    recipient = data.get('email') or (client.email if client else None)
+    if not recipient:
+        return jsonify({'error': 'No recipient email available for this client'}), 400
+
+    html = _build_facture_html(facture, client, lignes)
+    pdf_bytes = HTML(string=html).write_pdf()
+
+    try:
+        send_facture_email_util(
+            recipient=recipient,
+            client_nom=client.nom if client else '',
+            facture_numero=facture.numero or str(facture.id),
+            pdf_bytes=pdf_bytes
+        )
+    except Exception as e:
+        current_app.logger.error(f"Failed to send invoice email for facture {facture_id}: {e}")
+        return jsonify({'error': 'Failed to send invoice email'}), 500
+
+    return jsonify({'message': f'Invoice sent to {recipient}'}), 200

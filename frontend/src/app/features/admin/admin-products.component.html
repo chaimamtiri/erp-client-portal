@@ -5,38 +5,64 @@
       <form [formGroup]="productForm" (ngSubmit)="submit()" class="admin-form">
         <mat-form-field appearance="outline">
           <mat-label>{{ 'ADMIN.PRODUCTS.NAME_LABEL' | translate }}</mat-label>
-          <input matInput formControlName="nom" />
+          <input matInput formControlName="nom" title="Product name" aria-label="Product name" />
         </mat-form-field>
 
         <mat-form-field appearance="outline">
           <mat-label>{{ 'ADMIN.PRODUCTS.REFERENCE_LABEL' | translate }}</mat-label>
-          <input matInput formControlName="reference" />
+          <input matInput formControlName="reference" title="Reference" aria-label="Reference" />
         </mat-form-field>
 
         <mat-form-field appearance="outline">
           <mat-label>{{ 'ADMIN.PRODUCTS.DESCRIPTION_LABEL' | translate }}</mat-label>
-          <textarea matInput formControlName="description"></textarea>
+          <textarea matInput formControlName="description" title="Description" aria-label="Description"></textarea>
         </mat-form-field>
 
         <mat-form-field appearance="outline">
           <mat-label>{{ 'ADMIN.PRODUCTS.PRICE_HT_LABEL' | translate }}</mat-label>
-          <input matInput type="number" formControlName="prix_vente_ht" />
+          <input matInput type="number" formControlName="prix_vente_ht" title="Price excluding tax" aria-label="Price excluding tax" />
         </mat-form-field>
 
         <mat-form-field appearance="outline">
           <mat-label>{{ 'ADMIN.PRODUCTS.PRICE_TTC_LABEL' | translate }}</mat-label>
-          <input matInput type="number" formControlName="prix_vente_ttc" />
+          <input matInput type="number" formControlName="prix_vente_ttc" title="Price including tax" aria-label="Price including tax" />
         </mat-form-field>
 
         <mat-form-field appearance="outline">
           <mat-label>{{ 'ADMIN.PRODUCTS.STOCK_LABEL' | translate }}</mat-label>
-          <input matInput type="number" formControlName="stock_disponible" />
+          <input matInput type="number" formControlName="stock_disponible" title="Stock" aria-label="Stock" />
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'ADMIN.PRODUCTS.IMAGE_LABEL' | translate }}</mat-label>
-          <input matInput formControlName="image" placeholder="https://..." />
-        </mat-form-field>
+        <div class="image-upload-field">
+          <label>{{ 'ADMIN.PRODUCTS.IMAGE_LABEL' | translate }}</label>
+
+          @if (imagePreview()) {
+            <div class="image-preview">
+              <img [src]="imagePreview()" alt="Preview" />
+              <button mat-icon-button type="button" (click)="removeImage()" aria-label="Remove image">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          }
+
+          <input
+            type="file"
+            accept="image/*"
+            (change)="onFileSelected($event)"
+            #fileInput
+            hidden
+            title="Product image"
+            aria-label="Product image"
+          />
+          <button mat-stroked-button type="button" (click)="fileInput.click()">
+            <mat-icon>upload</mat-icon>
+            {{ imagePreview() ? 'Change image' : 'Upload image' }}
+          </button>
+
+          @if (isUploading()) {
+            <span class="upload-status">Uploading...</span>
+          }
+        </div>
 
         <mat-checkbox formControlName="est_service">{{ 'ADMIN.PRODUCTS.IS_SERVICE_LABEL' | translate }}</mat-checkbox>
 

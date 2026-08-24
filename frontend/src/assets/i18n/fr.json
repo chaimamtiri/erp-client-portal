@@ -110,7 +110,8 @@
       "TOTAL_TTC": "Montant TTC",
       "DATE": "Date",
       "STATUS": "Statut",
-      "DOWNLOAD": "Télécharger la facture"
+      "DOWNLOAD": "Télécharger la facture",
+      "SEND_EMAIL": "Envoyer par e-mail"
     }
   },
   "LOGIN": {
@@ -350,7 +351,9 @@
   },
   "INVOICE_DETAIL": {
     "TITLE": "Facture",
-    "NOT_FOUND": "Facture non trouvée"
+    "NOT_FOUND": "Facture non trouvée",
+    "DOWNLOAD": "Télécharger la facture",
+    "SEND_EMAIL": "Envoyer par e-mail"
   },
   "TICKET_DETAIL": {
     "TITLE": "Ticket TKT-118",

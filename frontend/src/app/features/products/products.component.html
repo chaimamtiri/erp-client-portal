@@ -55,7 +55,11 @@
       <div class="products-grid">
         @for (product of productList; track product.id) {
           <mat-card class="product-card" (click)="viewProductDetails(product)">
-            <div class="product-card__emoji">{{ product.image }}</div>
+            @if (product.image && product.image.startsWith('http')) {
+              <img class="product-card__image" [src]="product.image" [attr.alt]="product.nom || 'Product image'" title="Product image" aria-label="Product image" />
+            } @else {
+              <div class="product-card__emoji">{{ product.image }}</div>
+            }
             <div class="product-card__category">{{ product.category }}</div>
             <div class="product-card__name">{{ product.nom }}</div>
             <div class="product-card__description">{{ product.description }}</div>

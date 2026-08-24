@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { CommonModule, DOCUMENT } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -19,10 +19,14 @@ export class InvoiceDetailComponent implements OnInit {
   protected readonly invoicesService: InvoicesService = inject(InvoicesService);
   private readonly route: ActivatedRoute = inject(ActivatedRoute);
   private readonly translate: TranslateService = inject(TranslateService);
+  private readonly document: Document = inject(DOCUMENT);
 
   invoice: any;
   loading = true;
   notFound = false;
+
+  protected readonly downloading = signal(false);
+  protected readonly sending = signal(false);
 
   ngOnInit(): void {
     const invoiceId = this.route.snapshot.queryParamMap.get('invoiceId');
@@ -32,8 +36,6 @@ export class InvoiceDetailComponent implements OnInit {
       return;
     }
 
-    // Try the cache first for instant render if the list was already loaded,
-    // then always refresh from the server so deep links/refreshes work.
     this.invoice = this.invoicesService.getInvoiceById(Number(invoiceId));
     if (this.invoice) this.loading = false;
 
@@ -55,7 +57,36 @@ export class InvoiceDetailComponent implements OnInit {
   }
 
   downloadInvoice(): void {
-    // TODO: Implement download functionality
-    console.log('Downloading invoice:', this.invoice?.numero);
+    if (!this.invoice) return;
+    this.downloading.set(true);
+    this.invoicesService.downloadPdf(this.invoice.id).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const link = this.document.createElement('a');
+        link.href = url;
+        link.download = `facture-${this.invoice.numero}.pdf`;
+        link.click();
+        URL.revokeObjectURL(url);
+        this.downloading.set(false);
+      },
+      error: (err) => {
+        console.error('Failed to download invoice PDF', err);
+        this.downloading.set(false);
+      }
+    });
+  }
+
+  sendInvoiceEmail(): void {
+    if (!this.invoice) return;
+    this.sending.set(true);
+    this.invoicesService.sendByEmail(this.invoice.id).subscribe({
+      next: () => {
+        this.sending.set(false);
+      },
+      error: (err) => {
+        console.error('Failed to send invoice email', err);
+        this.sending.set(false);
+      }
+    });
   }
 }

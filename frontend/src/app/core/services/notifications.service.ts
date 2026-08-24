@@ -23,8 +23,8 @@ export interface AppNotification {
 export class NotificationService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/notifications`;
-
   private readonly _notifications = signal<AppNotification[]>([]);
+
   readonly notifications = this._notifications.asReadonly();
 
   // Templates (TopbarComponent, NotificationsComponent) call this as unreadCount() —
@@ -51,6 +51,13 @@ export class NotificationService {
   toggleReadStatus(index: number): void {
     this._notifications.update(list =>
       list.map((n, i) => i === index ? { ...n, read: !n.read, est_lu: !n.est_lu } : n)
+    );
+  }
+
+  // Same local-only caveat as toggleReadStatus — no backend PUT route yet.
+  markAllAsRead(): void {
+    this._notifications.update(list =>
+      list.map(n => ({ ...n, read: true, est_lu: true }))
     );
   }
 

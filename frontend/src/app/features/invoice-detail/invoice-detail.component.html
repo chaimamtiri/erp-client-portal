@@ -13,6 +13,16 @@
         <p>{{ invoice.total_ttc | currency: 'EUR':'symbol':'1.2-2' }}</p>
       </div>
     </div>
+    <div class="invoice-card__actions">
+      <button mat-stroked-button (click)="downloadInvoice()" [disabled]="downloading()">
+        <mat-icon>download</mat-icon>
+        {{ 'INVOICE_DETAIL.DOWNLOAD' | translate }}
+      </button>
+      <button mat-stroked-button (click)="sendInvoiceEmail()" [disabled]="sending()">
+        <mat-icon>mail</mat-icon>
+        {{ 'INVOICE_DETAIL.SEND_EMAIL' | translate }}
+      </button>
+    </div>
   </mat-card>
 } @else {
   <mat-card class="invoice-card">

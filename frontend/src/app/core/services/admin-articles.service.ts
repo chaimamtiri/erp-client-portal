@@ -1,10 +1,13 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { CrudBaseService } from './crud-base.service';
 import { Article } from './api-config.service';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class AdminArticlesService extends CrudBaseService<Article> {
   protected override endpoint = 'articles';
+  private readonly http2 = inject(HttpClient);
 
   private readonly articlesData = signal<Article[]>([]);
   private readonly loadingState = signal(false);
@@ -12,13 +15,6 @@ export class AdminArticlesService extends CrudBaseService<Article> {
   readonly articles = computed(() => this.articlesData());
   readonly isLoading = computed(() => this.loadingState());
 
-  // includeInactive = true  -> admin wants EVERYTHING (active + blocked), so
-  //                            no 'active' filter is sent at all.
-  // includeInactive = false -> admin wants ONLY active items, so active=true.
-  //
-  // FIX: previously this sent active:'false' when includeInactive was true,
-  // which told the backend to return only inactive articles instead of all
-  // of them — the opposite of what "includeInactive" should mean.
   loadArticles(includeInactive = true): void {
     this.loadingState.set(true);
     const params: Record<string, string> = includeInactive ? {} : { active: 'true' };
@@ -44,5 +40,11 @@ export class AdminArticlesService extends CrudBaseService<Article> {
 
   deleteArticle(id: number) {
     return this.delete(id);
+  }
+
+  uploadImage(file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http2.post<{ url: string }>(`${environment.apiUrl}/articles/upload-image`, formData);
   }
 }

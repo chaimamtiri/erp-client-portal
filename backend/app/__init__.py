@@ -1,5 +1,7 @@
 import os
 from flask import Flask, app
+from dotenv import load_dotenv
+load_dotenv()
 
 from app.config import config_by_name
 from app.extensions import db, jwt, migrate, cors, limiter, ma, mail

@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
-import { CommonModule, DOCUMENT, formatDate, registerLocaleData } from '@angular/common';
-import localeFr from '@angular/common/locales/fr';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { CommonModule, DOCUMENT } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,10 +9,7 @@ import { BreadcrumbComponent } from '../../ui/breadcrumb/breadcrumb.component';
 import { InvoicesService } from '../../core/services/invoices.service';
 import { ProfileService } from '../../core/services/profile.service';
 import { Facture } from '../../core/services/api-config.service';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-
-const LOCALE = 'fr-FR';
-registerLocaleData(localeFr, LOCALE);
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-invoices',
@@ -26,10 +22,12 @@ export class InvoicesComponent implements OnInit {
   protected readonly invoicesService: InvoicesService = inject(InvoicesService);
   private readonly profileService = inject(ProfileService);
   private readonly document: Document = inject(DOCUMENT);
-  private readonly translate: TranslateService = inject(TranslateService);
 
   protected readonly displayedColumns = ['numero', 'customer', 'total_ttc', 'date_facture', 'est_solder', 'actions'];
   protected readonly dataSource = this.invoicesService.invoices;
+
+  protected readonly downloadingId = signal<number | null>(null);
+  protected readonly sendingId = signal<number | null>(null);
 
   ngOnInit(): void {
     const clientId = this.profileService.profile()?.client_id ?? undefined;
@@ -37,30 +35,34 @@ export class InvoicesComponent implements OnInit {
   }
 
   protected downloadInvoice(invoice: Facture): void {
-    const content = [
-      `Facture - ${invoice.numero}`,
-      `Client : ${invoice.customer ?? ''}`,
-      `Date : ${formatDate(invoice.date_facture, 'd MMMM y', this.currentLocale())}`,
-      '',
-      `Total HT : ${invoice.total_ht} EUR`,
-      `TVA : ${invoice.total_tva} EUR`,
-      `Total TTC : ${invoice.total_ttc} EUR`,
-      `Montant réglé : ${invoice.montant_regle} EUR`,
-      `Solde dû : ${invoice.solde_du} EUR`
-    ].join('\n');
-
-    const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
-    const link = this.document.createElement('a');
-    link.href = url;
-    link.download = `facture-${invoice.numero}.txt`;
-    link.click();
-    URL.revokeObjectURL(url);
+    this.downloadingId.set(invoice.id);
+    this.invoicesService.downloadPdf(invoice.id).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const link = this.document.createElement('a');
+        link.href = url;
+        link.download = `facture-${invoice.numero}.pdf`;
+        link.click();
+        URL.revokeObjectURL(url);
+        this.downloadingId.set(null);
+      },
+      error: (err) => {
+        console.error('Failed to download invoice PDF', err);
+        this.downloadingId.set(null);
+      }
+    });
   }
 
-  private currentLocale(): string {
-    const lang = this.translate.currentLang();
-    if (lang === 'en') return 'en-US';
-    if (lang === 'ar') return 'ar';
-    return LOCALE;
+  protected sendInvoiceEmail(invoice: Facture): void {
+    this.sendingId.set(invoice.id);
+    this.invoicesService.sendByEmail(invoice.id).subscribe({
+      next: () => {
+        this.sendingId.set(null);
+      },
+      error: (err) => {
+        console.error('Failed to send invoice email', err);
+        this.sendingId.set(null);
+      }
+    });
   }
 }

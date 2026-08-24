@@ -12,6 +12,7 @@ import { ProfileService } from '../../core/services/profile.service';
 import { AuthService } from '../../core/services/auth.service';
 import { LanguageService, LanguageCode } from '../../core/services/language.service';
 import { NotificationService } from '../../core/services/notifications.service';
+import { CartService } from '../../core/services/cart.service';
 
 @Component({
   selector: 'app-topbar',
@@ -35,13 +36,14 @@ export class TopbarComponent implements OnInit {
   private readonly authService = inject(AuthService);
   protected readonly languageService = inject(LanguageService);
   protected readonly notificationService = inject(NotificationService);
+  protected readonly cartService = inject(CartService);
   private readonly router = inject(Router);
 
   readonly currentLanguage = this.languageService.currentLanguage;
   readonly title = signal('ERP Portal');
   readonly profileOpen = signal(false);
   readonly notificationsOpen = signal(false);
-  readonly cartCount = signal(0);
+  readonly cartCount = this.cartService.cartCount;
 
   readonly initials = computed(() => {
     const name = this.profile.profile()?.name ?? '';
@@ -79,7 +81,7 @@ export class TopbarComponent implements OnInit {
     this.notificationService.toggleReadStatus(index);
   }
 
-  formatNotificationDate(date: string): string {
+  formatNotificationDate(date: string | null): string {
     if (!date) return '';
     const d = new Date(date);
     return d.toLocaleDateString(this.currentLanguage(), {

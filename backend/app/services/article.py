@@ -1,11 +1,16 @@
-from flask import Blueprint, jsonify, request
+import os
+import uuid
+from flask import Blueprint, jsonify, request, current_app, send_from_directory
 from flask_jwt_extended import jwt_required, get_jwt_identity
+from werkzeug.utils import secure_filename
 
 from app.extensions import db
 from app.models.Article import Article
 from app.models.Utilisateur import Utilisateur
 
 article_bp = Blueprint('article', __name__)
+
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
 
 
 def _serialize_article(article: Article) -> dict:
@@ -36,6 +41,10 @@ def _require_admin():
     if not user or not user.roles or 'ROLE_ADMIN' not in user.roles:
         return jsonify({'error': 'Only administrators can manage products'}), 403
     return None
+
+
+def _allowed_file(filename: str) -> bool:
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
 @article_bp.route('', methods=['GET'])
@@ -122,3 +131,37 @@ def delete_article(article_id: int):
     article.est_supprime = True  # soft delete
     db.session.commit()
     return jsonify({'message': 'Product deleted'}), 200
+
+
+@article_bp.route('/upload-image', methods=['POST'])
+@jwt_required()
+def upload_image():
+    denied = _require_admin()
+    if denied:
+        return denied
+
+    if 'file' not in request.files:
+        return jsonify({'error': 'No file provided'}), 400
+
+    file = request.files['file']
+    if file.filename == '':
+        return jsonify({'error': 'No file selected'}), 400
+
+    if not _allowed_file(file.filename):
+        return jsonify({'error': 'Unsupported file type'}), 400
+
+    upload_folder = current_app.config['UPLOAD_FOLDER']
+    os.makedirs(upload_folder, exist_ok=True)
+
+    ext = secure_filename(file.filename).rsplit('.', 1)[1].lower()
+    unique_name = f"{uuid.uuid4().hex}.{ext}"
+    file.save(os.path.join(upload_folder, unique_name))
+
+    file_url = f"{request.host_url.rstrip('/')}/api/v1/articles/uploads/{unique_name}"
+    return jsonify({'url': file_url}), 201
+
+
+@article_bp.route('/uploads/<path:filename>', methods=['GET'])
+def serve_uploaded_image(filename):
+    upload_folder = current_app.config['UPLOAD_FOLDER']
+    return send_from_directory(upload_folder, filename)

@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute } from '@angular/router';
 import { BreadcrumbComponent } from '../../ui/breadcrumb/breadcrumb.component';
-import { CartService } from '../../core/services/cart.service';
+import { OrdersService, OrderDetail } from '../../core/services/orders.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TranslateService } from '@ngx-translate/core';
 
@@ -16,20 +16,34 @@ import { TranslateService } from '@ngx-translate/core';
 })
 export class OrderDetailComponent implements OnInit {
   private readonly route: ActivatedRoute = inject(ActivatedRoute);
-  private readonly cartService: CartService = inject(CartService);
+  private readonly ordersService: OrdersService = inject(OrdersService);
   private readonly translate: TranslateService = inject(TranslateService);
 
-  order: any;
+  protected order = signal<OrderDetail | null>(null);
+  protected loading = signal(false);
+  protected loadError = signal(false);
 
   ngOnInit(): void {
     const orderId = this.route.snapshot.queryParamMap.get('orderId');
-    if (orderId) {
-      const orders = this.cartService.getOrders();
-      this.order = orders.find(o => o.id === Number(orderId));
+    if (!orderId) {
+      this.loadError.set(true);
+      return;
     }
+
+    this.loading.set(true);
+    this.ordersService.getOrderById(Number(orderId)).subscribe({
+      next: (detail) => {
+        this.order.set(detail);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.loadError.set(true);
+        this.loading.set(false);
+      }
+    });
   }
 
-  formatDate(date: Date): string {
+  formatDate(date: string | Date): string {
     const locale = this.translate.currentLang() === 'ar' ? 'ar' : this.translate.currentLang() === 'en' ? 'en-US' : 'fr-FR';
     return new Date(date).toLocaleDateString(locale, {
       day: 'numeric',

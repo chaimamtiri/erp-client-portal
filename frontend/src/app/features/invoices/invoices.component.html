@@ -34,8 +34,11 @@
     <ng-container matColumnDef="actions">
       <th mat-header-cell *matHeaderCellDef>{{ 'INVOICES.COLUMNS.DOWNLOAD' | translate }}</th>
       <td mat-cell *matCellDef="let element">
-        <button mat-icon-button (click)="downloadInvoice(element)" [attr.aria-label]="'INVOICES.COLUMNS.DOWNLOAD' | translate">
+        <button mat-icon-button (click)="downloadInvoice(element)" [disabled]="downloadingId() === element.id" [attr.aria-label]="'INVOICES.COLUMNS.DOWNLOAD' | translate">
           <mat-icon>download</mat-icon>
+        </button>
+        <button mat-icon-button (click)="sendInvoiceEmail(element)" [disabled]="sendingId() === element.id" [attr.aria-label]="'INVOICES.COLUMNS.SEND_EMAIL' | translate">
+          <mat-icon>mail</mat-icon>
         </button>
       </td>
     </ng-container>

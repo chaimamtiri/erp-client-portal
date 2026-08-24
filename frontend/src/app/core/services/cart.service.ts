@@ -1,5 +1,7 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal, computed } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Article } from './api-config.service';
+import { environment } from '../../../environments/environment';
 
 export interface CartItem extends Article {
   quantity: number;
@@ -9,11 +11,14 @@ export interface CartItem extends Article {
   providedIn: 'root'
 })
 export class CartService {
+  private readonly http = inject(HttpClient);
   private cartItems = signal<CartItem[]>([]);
-  private orders = signal<any[]>([]);
 
   readonly cartItems$ = this.cartItems.asReadonly();
-  readonly orders$ = this.orders.asReadonly();
+
+  readonly cartCount = computed(() =>
+    this.cartItems().reduce((sum, item) => sum + item.quantity, 0)
+  );
 
   addToCart(product: Article): void {
     this.cartItems.update(items => {
@@ -76,34 +81,6 @@ export class CartService {
   }
 
   getCartCount(): number {
-    return this.cartItems().reduce((sum, item) => sum + item.quantity, 0);
-  }
-
-  placeOrder(): any {
-    const order = {
-      id: this.orders().length + 1,
-      numero: `ORD-${1024 + this.orders().length}`,
-      date_commande: new Date(),
-      total_ht: this.getSubtotal(),
-      total_tva: this.getTVA(),
-      total_ttc: this.getTotal(),
-      est_valider: false,
-      est_solder: false,
-      montant_regle: 0,
-      solde_du: this.getTotal(),
-      est_supprime: false,
-      client_id: 1,
-      statusLibelle: 'Confirmée',
-      items: [...this.cartItems()]
-    };
-
-    this.orders.update(orders => [...orders, order]);
-    this.clearCart();
-
-    return order;
-  }
-
-  getOrders(): any[] {
-    return this.orders();
+    return this.cartCount();
   }
 }

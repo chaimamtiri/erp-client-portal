@@ -6,3 +6,35 @@
 .feedback.success { color: #0b7a0b; }
 .feedback.error { color: #b00020; }
 .products-table { width: 100%; margin-top: 24px; }
+
+.image-upload-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.image-preview {
+  position: relative;
+  width: fit-content;
+}
+
+.image-preview img {
+  max-width: 160px;
+  max-height: 160px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+.image-preview button {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: white;
+  border-radius: 50%;
+}
+
+.upload-status {
+  font-size: 0.85rem;
+  color: #666;
+}

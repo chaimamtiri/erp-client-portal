@@ -7,6 +7,8 @@ from datetime import datetime, timedelta
 
 from app.extensions import db, token_blocklist
 from app.models.Utilisateur import Utilisateur
+from app.models.Client import Client
+import uuid
 from app.services.email_service import send_welcome_email, send_reset_password_email
 from app.utils.tokens import generate_reset_token, verify_reset_token
 
@@ -18,58 +20,142 @@ auth_bp = Blueprint('auth', __name__)
 def register():
     """
     Register a new user account.
-    ---
-    tags:
-      - Authentication
-    responses:
-      201:
-        description: User registered successfully
-      400:
-        description: Missing fields
-      409:
-        description: Email already registered
+
+    Every non-admin account is associated with a Client account.
+    Only ROLE_ADMIN accounts are created without a client.
     """
     claims = get_jwt()
     roles = claims.get('roles', [])
+
     if 'ROLE_ADMIN' not in roles:
-        return jsonify({'error': 'Only administrators can create accounts'}), 403
+        return jsonify({
+            'error': 'Only administrators can create accounts'
+        }), 403
 
-    data = request.get_json()
-    if not data or not data.get('email') or not data.get('password'):
-        return jsonify({'error': 'Email and password are required'}), 400
-    if len(data['password']) < 8:
-        return jsonify({'error': 'Password must be at least 8 characters'}), 400
-    if Utilisateur.query.filter_by(email=data['email'].lower()).first():
-        return jsonify({'error': 'Email already registered'}), 409
+    data = request.get_json() or {}
 
-    plain_password = data['password']
+    email = (data.get('email') or '').lower().strip()
+    password = data.get('password')
+    nom = (data.get('nom') or '').strip()
 
-    user = Utilisateur(
-        email=data['email'].lower().strip(),
-        nom=data.get('nom', ''),
-        roles=','.join(data.get('roles', ['ROLE_CLIENT'])),
-        client_id=data.get('client_id'),
-        status='ACTIF'
-    )
-    user.set_password(plain_password)
-    db.session.add(user)
-    db.session.commit()
+    if not email or not password:
+        return jsonify({
+            'error': 'Email and password are required'
+        }), 400
 
+    if len(password) < 8:
+        return jsonify({
+            'error': 'Password must be at least 8 characters'
+        }), 400
+
+    if Utilisateur.query.filter_by(email=email).first():
+        return jsonify({
+            'error': 'Email already registered'
+        }), 409
+
+    # ---------------------------------------------------------
+    # Normalize roles.
+    #
+    # Frontend may send either:
+    #   "ROLE_CLIENT"
+    # or:
+    #   ["ROLE_CLIENT"]
+    # ---------------------------------------------------------
+    requested_roles = data.get('roles', 'ROLE_CLIENT')
+
+    if isinstance(requested_roles, str):
+        requested_roles = [requested_roles]
+
+    requested_roles = [
+        role.strip()
+        for role in requested_roles
+        if isinstance(role, str) and role.strip()
+    ]
+
+    # If no valid role was supplied, make the account a client.
+    if not requested_roles:
+        requested_roles = ['ROLE_CLIENT']
+
+    # Admin-created accounts should be clients unless explicitly
+    # creating an administrator.
+    is_admin = 'ROLE_ADMIN' in requested_roles
+
+    if not is_admin:
+        requested_roles = ['ROLE_CLIENT']
+
+    try:
+        client = None
+
+        # ---------------------------------------------------------
+        # Every non-admin user gets a Client account automatically.
+        # ---------------------------------------------------------
+        if not is_admin:
+            client_code = f"CLI-{uuid.uuid4().hex[:8].upper()}"
+
+            client = Client(
+                code=client_code,
+                nom=nom or email,
+                email=email,
+                est_bloquer=False,
+                est_pospect=False,
+                est_supprime=False
+            )
+
+            db.session.add(client)
+            db.session.flush()
+
+        # ---------------------------------------------------------
+        # Create the user.
+        # ---------------------------------------------------------
+        user = Utilisateur(
+            email=email,
+            nom=nom,
+            roles=','.join(requested_roles),
+            client_id=client.id if client else None,
+            status='ACTIF'
+        )
+
+        user.set_password(password)
+
+        db.session.add(user)
+        db.session.commit()
+
+    except Exception as e:
+        db.session.rollback()
+
+        current_app.logger.exception(
+            f"Failed to create user {email}: {e}"
+        )
+
+        return jsonify({
+            'error': 'Failed to create user'
+        }), 500
+
+    # ---------------------------------------------------------
+    # Send welcome email.
+    # ---------------------------------------------------------
     email_sent = True
+
     try:
         send_welcome_email(
             email=user.email,
             nom=user.nom,
-            password=plain_password
+            password=password
         )
     except Exception as e:
-        current_app.logger.error(f"Failed to send welcome email to {user.email}: {e}")
+        current_app.logger.error(
+            f"Failed to send welcome email to {user.email}: {e}"
+        )
         email_sent = False
 
     return jsonify({
-        'message': 'User registered successfully' if email_sent
-                    else 'User registered, but the welcome email could not be sent.',
-        'user_id': user.id
+        'message': (
+            'User registered successfully'
+            if email_sent
+            else 'User registered, but the welcome email could not be sent.'
+        ),
+        'user_id': user.id,
+        'client_id': user.client_id
     }), 201
 
 
