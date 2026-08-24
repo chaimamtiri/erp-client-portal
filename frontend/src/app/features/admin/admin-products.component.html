@@ -1,0 +1,112 @@
+<div class="admin-products-shell">
+  <mat-card class="admin-card">
+    <mat-card-title>{{ 'ADMIN.PRODUCTS.TITLE' | translate }}</mat-card-title>
+    <mat-card-content>
+      <form [formGroup]="productForm" (ngSubmit)="submit()" class="admin-form">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'ADMIN.PRODUCTS.NAME_LABEL' | translate }}</mat-label>
+          <input matInput formControlName="nom" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'ADMIN.PRODUCTS.REFERENCE_LABEL' | translate }}</mat-label>
+          <input matInput formControlName="reference" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'ADMIN.PRODUCTS.DESCRIPTION_LABEL' | translate }}</mat-label>
+          <textarea matInput formControlName="description"></textarea>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'ADMIN.PRODUCTS.PRICE_HT_LABEL' | translate }}</mat-label>
+          <input matInput type="number" formControlName="prix_vente_ht" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'ADMIN.PRODUCTS.PRICE_TTC_LABEL' | translate }}</mat-label>
+          <input matInput type="number" formControlName="prix_vente_ttc" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'ADMIN.PRODUCTS.STOCK_LABEL' | translate }}</mat-label>
+          <input matInput type="number" formControlName="stock_disponible" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'ADMIN.PRODUCTS.IMAGE_LABEL' | translate }}</mat-label>
+          <input matInput formControlName="image" placeholder="https://..." />
+        </mat-form-field>
+
+        <mat-checkbox formControlName="est_service">{{ 'ADMIN.PRODUCTS.IS_SERVICE_LABEL' | translate }}</mat-checkbox>
+
+        <div class="form-actions">
+          <button mat-flat-button color="primary" type="submit" [disabled]="isSubmitting()">
+            {{ (editingId() ? 'ADMIN.PRODUCTS.UPDATE' : 'ADMIN.PRODUCTS.CREATE') | translate }}
+          </button>
+          @if (editingId()) {
+            <button mat-stroked-button type="button" (click)="cancelEdit()">
+              {{ 'ADMIN.PRODUCTS.CANCEL' | translate }}
+            </button>
+          }
+        </div>
+      </form>
+
+      @if (feedbackMessage()) {
+        <p class="feedback" [class.success]="feedbackType() === 'success'" [class.error]="feedbackType() === 'error'">
+          {{ feedbackMessage() }}
+        </p>
+      }
+
+      @if (isLoading()) {
+        <p>{{ 'ADMIN.PRODUCTS.LOADING' | translate }}</p>
+      }
+
+      <table mat-table [dataSource]="articles()" class="products-table">
+        <ng-container matColumnDef="nom">
+          <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN.PRODUCTS.NAME_LABEL' | translate }}</th>
+          <td mat-cell *matCellDef="let a">{{ a.nom }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="reference">
+          <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN.PRODUCTS.REFERENCE_LABEL' | translate }}</th>
+          <td mat-cell *matCellDef="let a">{{ a.reference }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="prix_vente_ttc">
+          <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN.PRODUCTS.PRICE_TTC_LABEL' | translate }}</th>
+          <td mat-cell *matCellDef="let a">{{ a.prix_vente_ttc }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="stock_disponible">
+          <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN.PRODUCTS.STOCK_LABEL' | translate }}</th>
+          <td mat-cell *matCellDef="let a">{{ a.stock_disponible }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="est_bloque">
+          <th mat-header-cell *matHeaderCellDef>{{ 'ADMIN.PRODUCTS.STATUS_LABEL' | translate }}</th>
+          <td mat-cell *matCellDef="let a">
+            <button mat-button (click)="toggleBlock(a)">
+              {{ (a.est_bloque ? 'ADMIN.PRODUCTS.BLOCKED' : 'ADMIN.PRODUCTS.ACTIVE') | translate }}
+            </button>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let a">
+            <button mat-icon-button (click)="edit(a)" [attr.aria-label]="'ADMIN.PRODUCTS.EDIT' | translate">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button (click)="remove(a)" [attr.aria-label]="'ADMIN.PRODUCTS.DELETE' | translate">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -319,7 +319,9 @@
     "NOTIFICATIONS": "Notifications",
     "PROFILE": "Profil",
     "SETTINGS": "Paramètres",
-    "SUPPORT": "Support"
+    "SUPPORT": "Support",
+    "ADMIN_USERS": "Utilisateurs",
+    "ADMIN_PRODUCTS": "Produits"
   },
   "TOPBAR": {
     "TITLE": "Portail Client ERP",
@@ -356,36 +358,59 @@
     "DESCRIPTION": "Une mise à jour d'accès est nécessaire pour l'utilisateur Claire Martin."
   },
   "ADMIN": {
-  "USERS": {
-    "TITLE": "Créer un utilisateur",
-    "DESCRIPTION": "Ajoutez un nouvel utilisateur au portail client.",
-    "EMAIL_LABEL": "E-mail",
-    "PASSWORD_LABEL": "Mot de passe",
-    "FULL_NAME_LABEL": "Nom complet",
-    "ROLE_LABEL": "Rôle",
-    "SUBMIT": "Créer l'utilisateur",
-    "SUBMITTING": "Création en cours...",
-    "SUCCESS": "Utilisateur créé avec succès.",
-    "ERROR": "Une erreur est survenue lors de la création de l'utilisateur."
+    "USERS": {
+      "TITLE": "Créer un utilisateur",
+      "DESCRIPTION": "Ajoutez un nouvel utilisateur au portail client.",
+      "EMAIL_LABEL": "E-mail",
+      "PASSWORD_LABEL": "Mot de passe",
+      "FULL_NAME_LABEL": "Nom complet",
+      "ROLE_LABEL": "Rôle",
+      "SUBMIT": "Créer l'utilisateur",
+      "SUBMITTING": "Création en cours...",
+      "SUCCESS": "Utilisateur créé avec succès.",
+      "ERROR": "Une erreur est survenue lors de la création de l'utilisateur."
+    },
+    "PRODUCTS": {
+      "TITLE": "Gérer les produits",
+      "NAME_LABEL": "Nom",
+      "REFERENCE_LABEL": "Référence",
+      "DESCRIPTION_LABEL": "Description",
+      "PRICE_HT_LABEL": "Prix HT",
+      "PRICE_TTC_LABEL": "Prix TTC",
+      "STOCK_LABEL": "Stock",
+      "IMAGE_LABEL": "URL de l'image",
+      "IS_SERVICE_LABEL": "Ceci est un service",
+      "CREATE": "Ajouter un produit",
+      "UPDATE": "Enregistrer les modifications",
+      "CANCEL": "Annuler",
+      "EDIT": "Modifier",
+      "DELETE": "Supprimer",
+      "STATUS_LABEL": "Statut",
+      "ACTIVE": "Actif",
+      "BLOCKED": "Bloqué",
+      "LOADING": "Chargement des produits...",
+      "CREATED": "Produit créé avec succès",
+      "UPDATED": "Produit mis à jour avec succès",
+      "ERROR": "Une erreur est survenue",
+      "CONFIRM_DELETE": "Voulez-vous vraiment supprimer ce produit ?"
+    }
+  },
+  "FORGOT_PASSWORD": {
+    "TITLE": "Mot de passe oublié ?",
+    "DESCRIPTION": "Saisissez l'e-mail associé à votre compte et nous vous enverrons un lien pour réinitialiser votre mot de passe.",
+    "SUBMIT": "Envoyer le lien",
+    "CHECK_EMAIL_TITLE": "Consultez vos e-mails",
+    "CHECK_EMAIL_DESCRIPTION": "Si un compte existe pour cet e-mail, nous avons envoyé un lien de réinitialisation.",
+    "BACK_TO_LOGIN": "Retour à la connexion"
+  },
+  "RESET_PASSWORD": {
+    "TITLE": "Réinitialiser le mot de passe",
+    "DESCRIPTION": "Choisissez un nouveau mot de passe pour votre compte.",
+    "NEW_PASSWORD": "Nouveau mot de passe",
+    "CONFIRM_PASSWORD": "Confirmer le mot de passe",
+    "PASSWORD_MINLENGTH": "Le mot de passe doit comporter au moins 8 caractères.",
+    "SUBMIT": "Réinitialiser",
+    "SUCCESS_TITLE": "Mot de passe mis à jour",
+    "SUCCESS_DESCRIPTION": "Votre mot de passe a été réinitialisé avec succès. Redirection vers la connexion..."
   }
-},
-"FORGOT_PASSWORD": {
-  "TITLE": "Mot de passe oublié ?",
-  "DESCRIPTION": "Saisissez l'e-mail associé à votre compte et nous vous enverrons un lien pour réinitialiser votre mot de passe.",
-  "SUBMIT": "Envoyer le lien",
-  "CHECK_EMAIL_TITLE": "Consultez vos e-mails",
-  "CHECK_EMAIL_DESCRIPTION": "Si un compte existe pour cet e-mail, nous avons envoyé un lien de réinitialisation.",
-  "BACK_TO_LOGIN": "Retour à la connexion"
-},
-"RESET_PASSWORD": {
-  "TITLE": "Réinitialiser le mot de passe",
-  "DESCRIPTION": "Choisissez un nouveau mot de passe pour votre compte.",
-  "NEW_PASSWORD": "Nouveau mot de passe",
-  "CONFIRM_PASSWORD": "Confirmer le mot de passe",
-  "PASSWORD_MINLENGTH": "Le mot de passe doit comporter au moins 8 caractères.",
-  "SUBMIT": "Réinitialiser",
-  "SUCCESS_TITLE": "Mot de passe mis à jour",
-  "SUCCESS_DESCRIPTION": "Votre mot de passe a été réinitialisé avec succès. Redirection vers la connexion..."
-}
-
 }

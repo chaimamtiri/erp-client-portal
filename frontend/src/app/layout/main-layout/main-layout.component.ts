@@ -26,6 +26,13 @@ export class MainLayoutComponent {
     { label: 'SIDEBAR.PROFILE', icon: 'person', route: '/profile' },
     { label: 'SIDEBAR.SETTINGS', icon: 'settings', route: '/settings' },
     { label: 'SIDEBAR.SUPPORT', icon: 'headset', route: '/support' },
-    { label: 'Administration', icon: 'admin_panel_settings', route: '/admin' }
+    {
+      label: 'Administration',
+      icon: 'admin_panel_settings',
+      children: [
+        { label: 'SIDEBAR.ADMIN_USERS', icon: 'group', route: '/admin/users' },
+        { label: 'SIDEBAR.ADMIN_PRODUCTS', icon: 'inventory_2', route: '/admin/products' }
+      ]
+    }
   ];
 }

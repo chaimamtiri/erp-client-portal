@@ -1,0 +1,8 @@
+.admin-products-shell { padding: 24px; }
+.admin-card { max-width: 960px; margin: 0 auto; }
+.admin-form { display: grid; gap: 16px; margin-top: 16px; }
+.form-actions { display: flex; gap: 12px; }
+.feedback { margin-top: 16px; font-weight: 600; }
+.feedback.success { color: #0b7a0b; }
+.feedback.error { color: #b00020; }
+.products-table { width: 100%; margin-top: 24px; }

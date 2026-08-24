@@ -24,7 +24,7 @@ export class ProductsComponent {
   private cartService: CartService = inject(CartService);
   private router: Router = inject(Router);
 
-  // Real data from the backend (/api/v1/articles), loaded by ProductsService on construction.
+  // Real data from the backend (/api/v1/articles), loaded by ProductsService.
   protected productList: any[] = [];
   private allProducts: any[] = [];
 
@@ -41,6 +41,12 @@ export class ProductsComponent {
       this.allProducts = products;
       this.applyFilters();
     });
+
+    // FIX: this component is recreated on every navigation to /commerce/products,
+    // but ProductsService (providedIn: 'root') only auto-loaded once, at app
+    // startup. Without this explicit call, any product created/edited/deleted
+    // after that first load never appears here until a full page reload.
+    this.productsService.loadProducts();
   }
 
   protected get hasError() {
@@ -61,7 +67,6 @@ export class ProductsComponent {
   private applyFilters() {
     let filtered = [...this.allProducts];
 
-    // Apply search filter
     if (this.currentSearchTerm) {
       filtered = filtered.filter(product =>
         product.name?.toLowerCase().includes(this.currentSearchTerm) ||
@@ -70,7 +75,6 @@ export class ProductsComponent {
       );
     }
 
-    // Apply category filter
     if (this.currentCategory) {
       filtered = filtered.filter(product =>
         product.category?.toLowerCase() === this.currentCategory.toLowerCase()
@@ -130,7 +134,6 @@ export class ProductsComponent {
   }
 
   viewProductDetails(product: any): void {
-    // Navigate to product details page (to be implemented)
     console.log('View product details:', product);
   }
 

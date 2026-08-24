@@ -61,7 +61,6 @@
       "INVOICES": "Invoices",
       "TICKETS": "Tickets"
     },
-
     "LATEST_ORDERS": {
       "TITLE": "Latest orders",
       "SUBTITLE": "Real-time tracking"
@@ -320,7 +319,9 @@
     "NOTIFICATIONS": "Notifications",
     "PROFILE": "Profile",
     "SETTINGS": "Settings",
-    "SUPPORT": "Support"
+    "SUPPORT": "Support",
+    "ADMIN_USERS": "Users",
+    "ADMIN_PRODUCTS": "Products"
   },
   "TOPBAR": {
     "TITLE": "ERP Client Portal",
@@ -357,35 +358,59 @@
     "DESCRIPTION": "An access update is required for user Claire Martin."
   },
   "ADMIN": {
-  "USERS": {
-    "TITLE": "Create User",
-    "DESCRIPTION": "Add a new user to the client portal.",
-    "EMAIL_LABEL": "Email",
-    "PASSWORD_LABEL": "Password",
-    "FULL_NAME_LABEL": "Full name",
-    "ROLE_LABEL": "Role",
-    "SUBMIT": "Create user",
-    "SUBMITTING": "Creating...",
-    "SUCCESS": "User created successfully.",
-    "ERROR": "An error occurred while creating the user."
+    "USERS": {
+      "TITLE": "Create User",
+      "DESCRIPTION": "Add a new user to the client portal.",
+      "EMAIL_LABEL": "Email",
+      "PASSWORD_LABEL": "Password",
+      "FULL_NAME_LABEL": "Full name",
+      "ROLE_LABEL": "Role",
+      "SUBMIT": "Create user",
+      "SUBMITTING": "Creating...",
+      "SUCCESS": "User created successfully.",
+      "ERROR": "An error occurred while creating the user."
+    },
+    "PRODUCTS": {
+      "TITLE": "Manage Products",
+      "NAME_LABEL": "Name",
+      "REFERENCE_LABEL": "Reference",
+      "DESCRIPTION_LABEL": "Description",
+      "PRICE_HT_LABEL": "Price (excl. tax)",
+      "PRICE_TTC_LABEL": "Price (incl. tax)",
+      "STOCK_LABEL": "Stock",
+      "IMAGE_LABEL": "Image URL",
+      "IS_SERVICE_LABEL": "This is a service",
+      "CREATE": "Add Product",
+      "UPDATE": "Save Changes",
+      "CANCEL": "Cancel",
+      "EDIT": "Edit",
+      "DELETE": "Delete",
+      "STATUS_LABEL": "Status",
+      "ACTIVE": "Active",
+      "BLOCKED": "Blocked",
+      "LOADING": "Loading products...",
+      "CREATED": "Product created successfully",
+      "UPDATED": "Product updated successfully",
+      "ERROR": "Something went wrong",
+      "CONFIRM_DELETE": "Are you sure you want to delete this product?"
+    }
+  },
+  "FORGOT_PASSWORD": {
+    "TITLE": "Forgot your password?",
+    "DESCRIPTION": "Enter the email associated with your account and we'll send you a link to reset your password.",
+    "SUBMIT": "Send reset link",
+    "CHECK_EMAIL_TITLE": "Check your email",
+    "CHECK_EMAIL_DESCRIPTION": "If an account exists for that email, we've sent a link to reset your password.",
+    "BACK_TO_LOGIN": "Back to login"
+  },
+  "RESET_PASSWORD": {
+    "TITLE": "Reset your password",
+    "DESCRIPTION": "Choose a new password for your account.",
+    "NEW_PASSWORD": "New password",
+    "CONFIRM_PASSWORD": "Confirm password",
+    "PASSWORD_MINLENGTH": "Password must be at least 8 characters long.",
+    "SUBMIT": "Reset password",
+    "SUCCESS_TITLE": "Password updated",
+    "SUCCESS_DESCRIPTION": "Your password has been reset successfully. Redirecting you to login..."
   }
-},
-"FORGOT_PASSWORD": {
-  "TITLE": "Forgot your password?",
-  "DESCRIPTION": "Enter the email associated with your account and we'll send you a link to reset your password.",
-  "SUBMIT": "Send reset link",
-  "CHECK_EMAIL_TITLE": "Check your email",
-  "CHECK_EMAIL_DESCRIPTION": "If an account exists for that email, we've sent a link to reset your password.",
-  "BACK_TO_LOGIN": "Back to login"
-},
-"RESET_PASSWORD": {
-  "TITLE": "Reset your password",
-  "DESCRIPTION": "Choose a new password for your account.",
-  "NEW_PASSWORD": "New password",
-  "CONFIRM_PASSWORD": "Confirm password",
-  "PASSWORD_MINLENGTH": "Password must be at least 8 characters long.",
-  "SUBMIT": "Reset password",
-  "SUCCESS_TITLE": "Password updated",
-  "SUCCESS_DESCRIPTION": "Your password has been reset successfully. Redirecting you to login..."
-}
 }
