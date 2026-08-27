@@ -21,5 +21,10 @@ class Commande(db.Model):
     status_id = db.Column(db.Integer, nullable=True)
     cree_par_id = db.Column(db.Integer, db.ForeignKey('utilisateur.id'), nullable=True)
 
+    # Shipping address chosen at checkout time. Nullable at the DB level so the
+    # migration doesn't break existing rows; enforced as required in the API layer.
+    adresse_id = db.Column(db.Integer, db.ForeignKey('adresse.id'), nullable=True)
+
     lignes = db.relationship('ArticleCommande', backref='commande', lazy=True)
     historique_statuts = db.relationship('HistoriqueStatutCommande', backref='commande', lazy=True)
+    adresse = db.relationship('Adresse')

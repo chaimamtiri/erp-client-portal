@@ -9,6 +9,8 @@ class Adresse(db.Model):
     adresse = db.Column(db.String(255))
     complement = db.Column(db.String(255))
     ville_id = db.Column(db.Integer, nullable=True)
+    latitude = db.Column(db.Numeric(precision=10, scale=7), nullable=True)
+    longitude = db.Column(db.Numeric(precision=10, scale=7), nullable=True)
     email = db.Column(db.String(255))
     societe = db.Column(db.String(255))
     est_default = db.Column(db.Boolean, default=False)

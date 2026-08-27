@@ -33,12 +33,19 @@
         </div>
       }
     }
+
+    <div class="shipping-location">
+      <h3>Shipping location</h3>
+      <p class="muted">Choose where this order should be delivered.</p>
+      <app-delivery-location (locationSelected)="onLocationSelected($event)"></app-delivery-location>
+    </div>
+
     @if (orderError()) {
-  <p class="order-error">{{ orderError() }}</p>
-}
-<button mat-flat-button color="primary" (click)="placeOrder()" [disabled]="isPlacingOrder()">
-  {{ isPlacingOrder() ? 'Placing order...' : 'Place Order' }}
-</button>
+      <p class="order-error">{{ orderError() }}</p>
+    }
+    <button mat-flat-button color="primary" (click)="placeOrder()" [disabled]="isPlacingOrder()">
+      {{ isPlacingOrder() ? 'Placing order...' : 'Place Order' }}
+    </button>
   </mat-card>
   <mat-card class="summary-card">
     <h3>{{ 'CART.SUMMARY.TITLE' | translate }}</h3>

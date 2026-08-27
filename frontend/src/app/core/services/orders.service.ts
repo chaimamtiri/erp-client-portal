@@ -27,6 +27,15 @@ export interface OrderArticle {
   taux_remise: number;
 }
 
+export interface OrderShippingAddress {
+  id: number;
+  adresse: string;
+  complement: string;
+  societe: string;
+  latitude: number | null;
+  longitude: number | null;
+}
+
 export interface OrderDetail {
   id: number;
   numero: string;
@@ -40,6 +49,7 @@ export interface OrderDetail {
   est_solder: boolean;
   solde_du: number;
   client_id: number;
+  adresse: OrderShippingAddress | null;
   articles: OrderArticle[];
 }
 
@@ -82,6 +92,7 @@ export interface PlaceOrderResponse {
   total_tva: number;
   total_ttc: number;
   client_id: number;
+  adresse_id: number;
 }
 
 @Injectable({
@@ -122,11 +133,16 @@ export class OrdersService {
   }
 
   // Real order creation: POST /api/v1/orders (commande_bp create_commande).
-  // Backend validates stock, creates Commande + ArticleCommande rows, and
-  // decrements Article.stock_disponible for each non-service item, all in
-  // one transaction. Returns 409 with {error, items:[{article_id, nom,
-  // available, requested}]} if any line is short on stock.
-  placeOrder(items: PlaceOrderItem[]): Observable<PlaceOrderResponse> {
-    return this.http.post<PlaceOrderResponse>(this.baseUrl, { items });
+  // Backend validates stock, validates the shipping address belongs to the
+  // current client, creates Commande + ArticleCommande rows, and decrements
+  // Article.stock_disponible for each non-service item, all in one
+  // transaction. Returns 409 with {error, items:[{article_id, nom,
+  // available, requested}]} if any line is short on stock, or 400 if
+  // adresse_id is missing/invalid.
+  placeOrder(items: PlaceOrderItem[], adresseId: number): Observable<PlaceOrderResponse> {
+    return this.http.post<PlaceOrderResponse>(this.baseUrl, {
+      items,
+      adresse_id: adresseId
+    });
   }
 }

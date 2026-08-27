@@ -1,5 +1,5 @@
 :host { display: block; }
-.payments-card { border-radius: 20px; padding: 1rem; }
+.payments-card { border-radius: var(--radius-card); padding: 1rem; }
 .payments-table { width: 100%; }
 mat-chip { font-size: 0.8rem; }
-mat-chip.encaisse { background: #dcfce7; color: #15803d; }
+mat-chip.encaisse { background: rgba(63, 167, 114, 0.14); color: var(--color-emerald); }

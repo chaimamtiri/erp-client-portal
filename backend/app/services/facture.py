@@ -8,6 +8,10 @@ from app.extensions import mail
 from app.utils.decorators import client_owner_or_admin
 from app.services.email_service import send_facture_email as send_facture_email_util
 from flask_jwt_extended import jwt_required
+import os
+
+if os.name == "nt":
+    os.add_dll_directory(r"C:\msys64\ucrt64\bin")
 
 facture_bp = Blueprint('facture', __name__)
 

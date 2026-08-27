@@ -1,0 +1,71 @@
+<mat-card class="admin-card">
+
+  <mat-card-title>
+    Orders awaiting confirmation
+  </mat-card-title>
+
+  <mat-card-content>
+
+    @if (feedbackMessage()) {
+      <p
+        class="feedback"
+        [class.success]="feedbackType() === 'success'"
+        [class.error]="feedbackType() === 'error'"
+      >
+        {{ feedbackMessage() }}
+      </p>
+    }
+
+    @if (isLoading()) {
+      <p>Loading orders...</p>
+    } @else if (orders().length === 0) {
+      <p>No orders are waiting for confirmation.</p>
+    } @else {
+
+      <table mat-table [dataSource]="orders()" class="orders-table">
+
+        <ng-container matColumnDef="numero">
+          <th mat-header-cell *matHeaderCellDef>Order #</th>
+          <td mat-cell *matCellDef="let o">{{ o.numero }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="date_commande">
+          <th mat-header-cell *matHeaderCellDef>Date</th>
+          <td mat-cell *matCellDef="let o">{{ o.date_commande | date:'short' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="total_ttc">
+          <th mat-header-cell *matHeaderCellDef>Total</th>
+          <td mat-cell *matCellDef="let o">€{{ o.total_ttc }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="est_valider">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let o">
+            {{ o.est_valider ? 'Confirmed' : 'Pending' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let o">
+            <button
+              mat-flat-button
+              color="primary"
+              [disabled]="o.est_valider || confirmingId() === o.id"
+              (click)="confirm(o)"
+            >
+              {{ confirmingId() === o.id ? 'Confirming...' : 'Confirm' }}
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+      </table>
+    }
+
+  </mat-card-content>
+
+</mat-card>

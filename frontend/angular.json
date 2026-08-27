@@ -25,6 +25,7 @@
             "tsConfig": "tsconfig.app.json",
             "aot": false,
             "inlineStyleLanguage": "scss",
+            "allowedCommonJsDependencies": ["leaflet"],
             "assets": [
               {
                 "glob": "**/*",
@@ -34,6 +35,11 @@
                 "glob": "**/*",
                 "input": "src/assets",
                 "output": "assets"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/leaflet/dist/images",
+                "output": "leaflet/dist/images"
               }
             ],
             "styles": [
@@ -49,10 +55,10 @@
                   "maximumError": "4MB"
                 },
                 {
-  "type": "anyComponentStyle",
-  "maximumWarning": "20kB",
-  "maximumError": "25kB"
-}
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "20kB",
+                  "maximumError": "25kB"
+                }
               ],
               "outputHashing": "all"
             },

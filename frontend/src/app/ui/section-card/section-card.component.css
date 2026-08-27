@@ -1,12 +1,13 @@
-:host {
+﻿:host {
   display: block;
 }
 
 .section-card {
-  border-radius: 1.25rem;
-  padding: 1.25rem;
-  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.06);
-  background: rgba(255, 255, 255, 0.9);
+  border-radius: var(--radius-card);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-card);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   overflow: visible;
 }
 
@@ -21,11 +22,12 @@
 
 .section-card__title {
   font-weight: 700;
-  color: #0f172a;
+  font-family: var(--font-heading);
+  color: var(--color-text-dark);
 }
 
 .section-card__subtitle {
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.9rem;
   margin-top: 0.15rem;
 }
@@ -34,7 +36,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  color: #2563eb;
+  color: var(--color-brass);
   font-weight: 600;
   text-decoration: none;
   flex-wrap: wrap;

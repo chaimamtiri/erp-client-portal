@@ -1,143 +1,372 @@
-// Composant de la liste des produits - Finalisation Task #14
-import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  effect,
+  inject
+} from '@angular/core';
+
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+
 import { Router } from '@angular/router';
+
 import { BreadcrumbComponent } from '../../ui/breadcrumb/breadcrumb.component';
 import { CartService } from '../../core/services/cart.service';
 import { ProductsService } from '../../core/services/products.service';
+
 import { TranslatePipe } from '@ngx-translate/core';
+
 
 @Component({
   selector: 'app-products',
-  imports: [MatCardModule, MatButtonModule, MatSelectModule, MatFormFieldModule, MatInputModule, MatIconModule, BreadcrumbComponent, TranslatePipe],
+
+  imports: [
+    MatCardModule,
+    MatButtonModule,
+    MatSelectModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+    BreadcrumbComponent,
+    TranslatePipe
+  ],
+
   templateUrl: './products.component.html',
+
   styleUrl: './products.component.css',
+
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ProductsComponent {
-  private readonly productsService = inject(ProductsService);
-  private cartService: CartService = inject(CartService);
-  private router: Router = inject(Router);
 
-  // Real data from the backend (/api/v1/articles), loaded by ProductsService.
+  private readonly productsService =
+    inject(ProductsService);
+
+  private readonly cartService =
+    inject(CartService);
+
+  private readonly router =
+    inject(Router);
+
+  private readonly cdr =
+    inject(ChangeDetectorRef);
+
+
   protected productList: any[] = [];
+
   private allProducts: any[] = [];
 
+
   protected sortField: string = '';
-  protected sortDirection: 'asc' | 'desc' = 'asc';
+
+  protected sortDirection:
+    'asc' | 'desc' = 'asc';
+
+
   private currentSearchTerm: string = '';
+
   private currentCategory: string = '';
 
+
   constructor() {
-    // productsService.products is a signal — re-sync our local arrays whenever
-    // it updates (initial load, or a future loadProducts() refresh call).
+
+    /*
+     * ProductsService owns the real backend data.
+     *
+     * Whenever the signal changes, refresh the shop list.
+     *
+     * IMPORTANT: this effect runs outside of any DOM event on this
+     * component (e.g. triggered by an async HTTP response, or by
+     * another component calling ProductsService.refresh()). Under
+     * OnPush change detection, Angular has no way to know the view
+     * needs to be re-checked unless we explicitly ask it to via
+     * markForCheck(). Without this, the shop can silently sit on
+     * stale/empty data until something unrelated (like a language
+     * change) happens to trigger change detection elsewhere.
+     */
     effect(() => {
-      const products = this.productsService.products();
-      this.allProducts = products;
+
+      const products =
+        this.productsService.products();
+
+      /*
+       * Extra frontend protection:
+       *
+       * A normal product must have stock > 0.
+       *
+       * A service can remain visible with stock 0.
+       */
+      this.allProducts =
+        products.filter(
+          product =>
+            product.est_bloque !== true &&
+            product.est_supprime !== true &&
+            (
+              product.est_service === true ||
+              (product.stock_disponible ?? 0) > 0
+            )
+        );
+
       this.applyFilters();
+
+      this.cdr.markForCheck();
     });
 
-    // FIX: this component is recreated on every navigation to /commerce/products,
-    // but ProductsService (providedIn: 'root') only auto-loaded once, at app
-    // startup. Without this explicit call, any product created/edited/deleted
-    // after that first load never appears here until a full page reload.
+
+    /*
+     * Refresh every time the shop component is created.
+     *
+     * This is important after an order because stock may have
+     * changed since the previous visit.
+     */
     this.productsService.loadProducts();
   }
+
 
   protected get hasError() {
     return this.productsService.hasError();
   }
 
-  onSearch(event: any) {
-    const searchTerm = event.target.value.toLowerCase().trim();
-    this.currentSearchTerm = searchTerm;
+
+  onSearch(event: Event): void {
+
+    const input =
+      event.target as HTMLInputElement;
+
+    const searchTerm =
+      input.value
+        .toLowerCase()
+        .trim();
+
+    this.currentSearchTerm =
+      searchTerm;
+
     this.applyFilters();
   }
 
-  onFilterCategory(category: string) {
-    this.currentCategory = category;
+
+  onFilterCategory(category: string): void {
+
+    this.currentCategory =
+      category;
+
     this.applyFilters();
   }
 
-  private applyFilters() {
-    let filtered = [...this.allProducts];
 
+  private applyFilters(): void {
+
+    let filtered =
+      [...this.allProducts];
+
+
+    /*
+     * Search
+     */
     if (this.currentSearchTerm) {
-      filtered = filtered.filter(product =>
-        product.name?.toLowerCase().includes(this.currentSearchTerm) ||
-        product.category?.toLowerCase().includes(this.currentSearchTerm) ||
-        product.nom?.toLowerCase().includes(this.currentSearchTerm)
-      );
+
+      filtered =
+        filtered.filter(product =>
+
+          product.name
+            ?.toLowerCase()
+            .includes(this.currentSearchTerm)
+
+          ||
+
+          product.category
+            ?.toLowerCase()
+            .includes(this.currentSearchTerm)
+
+          ||
+
+          product.nom
+            ?.toLowerCase()
+            .includes(this.currentSearchTerm)
+
+          ||
+
+          product.reference
+            ?.toLowerCase()
+            .includes(this.currentSearchTerm)
+        );
     }
 
+
+    /*
+     * Category
+     */
     if (this.currentCategory) {
-      filtered = filtered.filter(product =>
-        product.category?.toLowerCase() === this.currentCategory.toLowerCase()
-      );
+
+      filtered =
+        filtered.filter(product =>
+
+          product.category
+            ?.toLowerCase()
+            ===
+          this.currentCategory
+            .toLowerCase()
+        );
     }
 
-    this.productList = filtered;
+
+    this.productList =
+      filtered;
+
     this.applySort();
   }
 
-  sortByPrice() {
+
+  sortByPrice(): void {
+
     this.sortField = 'price';
-    this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+
+    this.sortDirection =
+      this.sortDirection === 'asc'
+        ? 'desc'
+        : 'asc';
+
     this.applySort();
   }
 
-  sortByName() {
+
+  sortByName(): void {
+
     this.sortField = 'name';
-    this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+
+    this.sortDirection =
+      this.sortDirection === 'asc'
+        ? 'desc'
+        : 'asc';
+
     this.applySort();
   }
 
-  sortByRating() {
+
+  sortByRating(): void {
+
     this.sortField = 'rating';
-    this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+
+    this.sortDirection =
+      this.sortDirection === 'asc'
+        ? 'desc'
+        : 'asc';
+
     this.applySort();
   }
 
-  private applySort() {
-    if (!this.sortField) return;
 
-    const sorted = [...this.productList];
+  private applySort(): void {
+
+    if (!this.sortField) {
+      return;
+    }
+
+
+    const sorted =
+      [...this.productList];
+
+
     sorted.sort((a, b) => {
+
       let comparison = 0;
+
+
       switch (this.sortField) {
+
         case 'price':
-          comparison = (a.prix_vente_ht || 0) - (b.prix_vente_ht || 0);
+
+          comparison =
+            (a.prix_vente_ht || 0)
+            -
+            (b.prix_vente_ht || 0);
+
           break;
+
+
         case 'name':
-          comparison = (a.nom || '').localeCompare(b.nom || '');
+
+          comparison =
+            (a.nom || '')
+              .localeCompare(
+                b.nom || ''
+              );
+
           break;
+
+
         case 'rating':
-          comparison = (a.rating || 0) - (b.rating || 0);
+
+          comparison =
+            (a.rating || 0)
+            -
+            (b.rating || 0);
+
           break;
       }
-      return this.sortDirection === 'asc' ? comparison : -comparison;
+
+
+      return this.sortDirection === 'asc'
+        ? comparison
+        : -comparison;
     });
-    this.productList = sorted;
+
+
+    this.productList =
+      sorted;
   }
 
-  resetFilters() {
+
+  resetFilters(): void {
+
     this.currentSearchTerm = '';
+
     this.currentCategory = '';
+
     this.sortField = '';
+
     this.sortDirection = 'asc';
-    this.productList = [...this.allProducts];
+
+    this.productList =
+      [...this.allProducts];
   }
+
 
   viewProductDetails(product: any): void {
-    console.log('View product details:', product);
+
+    /*
+     * Keep the existing behavior for now.
+     *
+     * We can connect this to the product-detail page later.
+     */
+    console.log(
+      'View product details:',
+      product
+    );
   }
 
+
   addToCart(product: any): void {
-    this.cartService.addToCart(product);
+
+    /*
+     * Never allow a zero-stock normal product
+     * to enter the cart.
+     */
+    if (
+      product.est_service !== true &&
+      (product.stock_disponible ?? 0) <= 0
+    ) {
+      return;
+    }
+
+
+    this.cartService.addToCart(
+      product
+    );
   }
 }

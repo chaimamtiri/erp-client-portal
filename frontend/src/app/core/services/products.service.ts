@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { CrudBaseService } from './crud-base.service';
 import { Article } from './api-config.service';
 
@@ -16,13 +16,35 @@ export class ProductsService extends CrudBaseService<Article> {
 
   constructor() {
     super();
+
     this.loadProducts();
   }
 
   loadProducts(): void {
     this._loadError.set(false);
+
     this.getAll().subscribe({
-      next: (articles) => this._products.set(articles),
+      next: (articles) => {
+        /*
+         * The backend already filters the shop endpoint.
+         *
+         * We keep this frontend filter as a second safety layer.
+         */
+        const availableProducts = articles.filter(
+          (article: Article) =>
+            article.est_bloque !== true &&
+            article.est_supprime !== true &&
+            (
+              article.est_service === true ||
+              (article.stock_disponible ?? 0) > 0
+            )
+        );
+
+        this._products.set(
+          availableProducts
+        );
+      },
+
       error: () => {
         this._loadError.set(true);
         this._products.set([]);
@@ -30,13 +52,25 @@ export class ProductsService extends CrudBaseService<Article> {
     });
   }
 
-  getProductById(id: number): Article | undefined {
-    return this._products().find((p: any) => p.id === id);
+  /**
+   * Refresh the shop from the backend.
+   *
+   * Used after an order is successfully placed so that
+   * the new stock levels appear immediately.
+   */
+  refresh(): void {
+    this.loadProducts();
   }
 
-  // Fallback for deep-links / cache misses — same gap that was flagged
-  // in invoices.service.ts's getInvoiceById(). Use this when a product
-  // isn't found in the already-loaded signal.
+  getProductById(
+    id: number
+  ): Article | undefined {
+    return this._products().find(
+      (product: Article) =>
+        product.id === id
+    );
+  }
+
   fetchProductById(id: number) {
     return this.getById(id);
   }

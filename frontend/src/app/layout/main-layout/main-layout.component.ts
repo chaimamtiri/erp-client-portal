@@ -3,11 +3,10 @@ import { RouterOutlet } from '@angular/router';
 import { SidebarComponent, NavItem } from '../sidebar/sidebar.component';
 import { TopbarComponent } from '../topbar/topbar.component';
 import { FooterComponent } from '../footer/footer.component';
-import { ChatbotComponent } from '../../ui/chatbot/chatbot.component';
 
 @Component({
   selector: 'app-main-layout',
-  imports: [RouterOutlet, SidebarComponent, TopbarComponent, FooterComponent, ChatbotComponent],
+  imports: [RouterOutlet, SidebarComponent, TopbarComponent, FooterComponent],
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -31,7 +30,8 @@ export class MainLayoutComponent {
       icon: 'admin_panel_settings',
       children: [
         { label: 'SIDEBAR.ADMIN_USERS', icon: 'group', route: '/admin/users' },
-        { label: 'SIDEBAR.ADMIN_PRODUCTS', icon: 'inventory_2', route: '/admin/products' }
+        { label: 'SIDEBAR.ADMIN_PRODUCTS', icon: 'inventory_2', route: '/admin/products' },
+        { label: 'SIDEBAR.ADMIN_ORDERS', icon: 'assignment_turned_in', route: '/admin/orders' }
       ]
     }
   ];

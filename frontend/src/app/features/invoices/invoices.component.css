@@ -1,6 +1,27 @@
 :host { display: block; }
-.invoices-card { border-radius: 20px; padding: 1rem; }
-.invoices-card__header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
-.invoices-table { width: 100%; }
-mat-chip { font-size: 0.8rem; }
-mat-chip.paid { background: #dcfce7; color: #15803d; }
+.invoices-card {
+  border-radius: var(--radius-card);
+  padding: 1.5rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--color-border);
+}
+.invoices-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.invoices-table {
+  width: 100%;
+  font-family: var(--font-body);
+}
+mat-chip {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+mat-chip.paid {
+  background: rgba(63, 167, 114, 0.14);
+  color: var(--color-emerald);
+}

@@ -64,9 +64,15 @@
             <div class="product-card__name">{{ product.nom }}</div>
             <div class="product-card__description">{{ product.description }}</div>
             <div class="product-card__meta">
-              <span class="product-card__stock" [class.low-stock]="product.stock_disponible < 10">
-                {{ product.stock_disponible }} {{ 'CATALOG.IN_STOCK' | translate }}
-              </span>
+              @if (product.est_service) {
+                <span class="product-card__service-badge">
+                  {{ 'CATALOG.SERVICE' | translate }}
+                </span>
+              } @else {
+                <span class="product-card__stock" [class.low-stock]="product.stock_disponible < 10">
+                  {{ product.stock_disponible }} {{ 'CATALOG.IN_STOCK' | translate }}
+                </span>
+              }
               <span class="product-card__rating">★ {{ product.rating }}</span>
             </div>
             <div class="product-card__footer">
